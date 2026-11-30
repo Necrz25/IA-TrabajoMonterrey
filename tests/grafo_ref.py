@@ -70,13 +70,11 @@ def crear_heuristica_referencia(estaciones: dict, conexiones: list[dict]):
 
 
 def obtener_heuristica(estaciones: dict, conexiones: list[dict]):
-    """Devuelve (h, descripción). h = distancia en línea recta (haversine) pasada a minutos
-    con la línea más rápida, construida a partir de los CSV de data/."""
-    return crear_heuristica_referencia(estaciones, conexiones), "haversine x min/km de la línea más rápida"
+    return crear_heuristica_referencia(estaciones, conexiones), "Haversine (km * min/km mín.)"
 
 
 def dijkstra(grafo: dict[str, dict[str, float]], origenes: set[str], destinos: set[str]):
-    """Devuelve (ruta, coste). Coste inf y ruta [] si no hay camino."""
+    """Devuelve (ruta, coste)"""
     dist = {o: 0.0 for o in origenes}
     padres: dict[str, str] = {}
     cola = [(0.0, o) for o in origenes]
