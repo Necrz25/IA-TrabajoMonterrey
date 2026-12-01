@@ -2,12 +2,12 @@ import csv
 from math import radians, sin, cos, asin, sqrt
 
 
-def cargar_grafo(ruta="conexiones_mtrr.csv"):
+def cargar_grafo(ruta="data/conexiones_mtrr.csv"):
     grafo = {}
     with open(ruta, encoding="utf-8-sig") as f:
         for fila in csv.DictReader(f):
             a, b = fila["origen"], fila["destino"]
-            minutos = float(fila["minutos"])
+            minutos = float(fila["min"])
             grafo.setdefault(a, {})[b] = minutos
             grafo.setdefault(b, {})[a] = minutos  # vuelta
     return grafo
@@ -16,9 +16,9 @@ def cargar_grafo(ruta="conexiones_mtrr.csv"):
 VELOCIDAD_MAX = 80  # km/h
 RADIO_TIERRA = 6371  # km
 
-def cargar_coordenadas(ruta="estaciones_mtrr.csv"):
+def cargar_coordenadas(ruta="data/estaciones_mtrr.csv"):
     with open(ruta, encoding="utf-8-sig") as f:
-        return {fila["id"]: (float(fila["lat"]), float(fila["lon"]))
+        return {fila["Id"]: (float(fila["lat"]), float(fila["lon"]))
                 for fila in csv.DictReader(f)}
 
 COORDENADAS = cargar_coordenadas()
