@@ -159,6 +159,8 @@ with st.sidebar:
     destino = st.selectbox("Destino", (nombre.unique()), index=None, placeholder="Elige estación")
 
     calcular = st.button("Calcular ruta")
+    if calcular:
+        st.session_state.calculado = True #apunta que ya se ha pulsado el botón
 
 # traducciones de Id a linea, nombre, lat y lon
 linea_de = dict(zip(df.Id, df["linea perteneciente"]))
@@ -173,8 +175,7 @@ def buscar_ruta(nombre_origen, nombre_destino):
     destinos = set(df[df["nombre parada"] == nombre_destino].Id)
     return a_star(grafo, origenes, destinos, heuristica)
 
-# si no se pulsa el botón, el mapa no cambia
-if not calcular:
+if not st.session_state.get("calculado"): #mira lo apuntado, no solo el último clic
     st.plotly_chart(fig)
 
 elif origen is None or destino is None:
