@@ -1,8 +1,8 @@
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
-from A_estrella import a_star
-from datos import cargar_grafo, heuristica
+from src.A_estrella import a_star
+from src.datos import cargar_grafo, heuristica
 st.set_page_config(page_title="Metrorrey", page_icon="🚆", layout="wide")
 st.subheader("A dónde quieres ir hoy?")
 
