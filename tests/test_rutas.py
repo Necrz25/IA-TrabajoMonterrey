@@ -13,21 +13,23 @@ from itertools import product
 
 import pytest
 
-from grafo_ref import (cargar_conexiones, cargar_estaciones, construir_grafo,
-                       dijkstra, nodos_por_nombre, obtener_heuristica)
+from grafo_ref import (DATA, cargar_conexiones, cargar_estaciones,
+                       dijkstra, min_por_km_minimo, nodos_por_nombre,
+                       obtener_heuristica)
 from A_estrella import a_star
+from datos import MIN_POR_KM_MINIMO, cargar_grafo
 
 TOL = 1e-9
 
 ESTACIONES = cargar_estaciones()
 CONEXIONES = cargar_conexiones()
-GRAFO = construir_grafo(CONEXIONES)
+GRAFO = cargar_grafo(DATA / "conexiones_mtrr.csv")
 HEURISTICA, ORIGEN_H = obtener_heuristica(ESTACIONES, CONEXIONES)
 NODOS = sorted(ESTACIONES)
 GRUPOS = nodos_por_nombre(ESTACIONES)
 
 
-# ---------------------------------------------------------------- 1. Datos
+# ---------------------------------------------------------------- Datos
 def test_conexiones_apuntan_a_estaciones_existentes():
     faltan = sorted({n for c in CONEXIONES for n in (c["origen"], c["destino"])} - set(ESTACIONES))
     assert not faltan, f"Nodos en conexiones_mtrr.csv que no están en estaciones_mtrr.csv: {faltan}"
@@ -62,7 +64,7 @@ def test_transbordos_entre_misma_estacion():
             assert o["nombre"] == d["nombre"] and o["linea"] != d["linea"]
 
 
-# ---------------------------------------------------------------- 2. Heurística
+
 def test_heuristica_admisible_todos_los_pares():
     """h(n, d) <= coste real mínimo de n a d."""
     fallos = []
@@ -74,7 +76,6 @@ def test_heuristica_admisible_todos_los_pares():
 
 
 def test_heuristica_consistente_todas_las_aristas():
-    """h(n, d) <= c(n, m) + h(m, d) para toda arista (n, m) y todo destino d."""
     fallos = []
     for n, vecinos in GRAFO.items():
         for m, c in vecinos.items():
@@ -84,11 +85,18 @@ def test_heuristica_consistente_todas_las_aristas():
     assert not fallos, f"[{ORIGEN_H}] no consistente en {len(fallos)} casos, p.ej. {fallos[:3]}"
 
 
+def test_constante_de_la_app_no_supera_el_minimo_real():
+    """MIN_POR_KM_MINIMO (datos.py) <= min/km más bajo de los CSV; si no, h no sería admisible."""
+    real = min_por_km_minimo(CONEXIONES)
+    assert MIN_POR_KM_MINIMO <= real + TOL, \
+        f"MIN_POR_KM_MINIMO={MIN_POR_KM_MINIMO} > mínimo real {real:.6f}"
+
+
 def test_heuristica_cero_en_el_destino():
     assert all(abs(HEURISTICA(n, n)) < TOL for n in NODOS)
 
 
-# ----------------------------------------------------------------  A* vs Dijkstra
+
 def comprobar_ruta(ruta, coste, origenes, destinos):
     assert ruta, "A* no devuelve ruta"
     assert ruta[0] in origenes, f"La ruta empieza en {ruta[0]}, no en {origenes}"
@@ -133,8 +141,7 @@ def test_expandidas_bien_formadas():
     assert all(b >= a - 1e-9 for a, b in zip(fs, fs[1:])), \
         "Con h consistente, f de los nodos expandidos no decrece"
 
-
-# ---------------------------------------------------------------- 5. Casos límite
+# ----------------------------------------------------------------  Casos límite
 def test_origen_igual_a_destino():
     ruta, coste, _ = a_star(GRAFO, {"MITRAS_L1"}, {"MITRAS_L1"}, HEURISTICA)
     assert ruta == ["MITRAS_L1"] and coste == 0

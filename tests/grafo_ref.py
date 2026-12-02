@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import csv
@@ -12,8 +11,6 @@ DATA = RAIZ / "data"
 SRC = RAIZ / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
-
-RADIO_TIERRA_KM = 6371.0
 
 
 def cargar_estaciones(ruta: Path = DATA / "estaciones_mtrr.csv") -> dict[str, dict]:
@@ -39,7 +36,6 @@ def cargar_conexiones(ruta: Path = DATA / "conexiones_mtrr.csv") -> list[dict]:
 
 
 def construir_grafo(conexiones: list[dict]) -> dict[str, dict[str, float]]:
-    """Grafo no dirigido: el metro circula en ambos sentidos."""
     grafo: dict[str, dict[str, float]] = {}
     for c in conexiones:
         grafo.setdefault(c["origen"], {})[c["destino"]] = c["min"]
@@ -47,30 +43,13 @@ def construir_grafo(conexiones: list[dict]) -> dict[str, dict[str, float]]:
     return grafo
 
 
-def haversine_km(a: dict, b: dict) -> float:
-    p1, p2 = math.radians(a["lat"]), math.radians(b["lat"])
-    dp = p2 - p1
-    dl = math.radians(b["lon"] - a["lon"])
-    x = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * RADIO_TIERRA_KM * math.asin(math.sqrt(x))
-
-
 def min_por_km_minimo(conexiones: list[dict]) -> float:
-    """Minutos por km de la línea más rápida (solo aristas de tipo metro)."""
     return min(c["min"] / c["km"] for c in conexiones if c["tipo"] == "metro" and c["km"] > 0)
 
 
-def crear_heuristica_referencia(estaciones: dict, conexiones: list[dict]):
-    factor = min_por_km_minimo(conexiones)
-
-    def heuristica(origen: str, destino: str) -> float:
-        return haversine_km(estaciones[origen], estaciones[destino]) * factor
-
-    return heuristica
-
-
 def obtener_heuristica(estaciones: dict, conexiones: list[dict]):
-    return crear_heuristica_referencia(estaciones, conexiones), "Haversine (km * min/km mín.)"
+    from datos import heuristica
+    return heuristica, 
 
 
 def dijkstra(grafo: dict[str, dict[str, float]], origenes: set[str], destinos: set[str]):

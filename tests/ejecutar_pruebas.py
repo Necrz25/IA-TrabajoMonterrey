@@ -14,11 +14,12 @@ from itertools import product
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from grafo_ref import (SRC, cargar_conexiones, cargar_estaciones, construir_grafo,  # noqa: E402
+from grafo_ref import (DATA, SRC, cargar_conexiones, cargar_estaciones,  # noqa: E402
                        dijkstra, nodos_por_nombre, obtener_heuristica)
 
 sys.path.insert(0, str(SRC))
 from A_estrella import a_star  # noqa: E402
+from datos import cargar_grafo  # noqa: E402
 
 TOL = 1e-6
 
@@ -31,7 +32,7 @@ def contar_expandidos_dijkstra(grafo, origenes, destinos):
 def main() -> int:
     estaciones = cargar_estaciones()
     conexiones = cargar_conexiones()
-    grafo = construir_grafo(conexiones)
+    grafo = cargar_grafo(DATA / "conexiones_mtrr.csv") 
     h, origen_h = obtener_heuristica(estaciones, conexiones)
 
     faltan = sorted({n for c in conexiones for n in (c["origen"], c["destino"])} - set(estaciones))
@@ -47,7 +48,7 @@ def main() -> int:
     for tipo, o, d, os_, ds in casos:
         try:
             ruta, coste, exp = a_star(grafo, os_, ds, h)
-        except Exception as e:  # el algoritmo NO debe romperse
+        except Exception as e: 
             errores.append((tipo, o, d, repr(e)))
             filas.append([tipo, o, d, "", "", "", "", "", f"EXCEPCION {e!r}"])
             continue
