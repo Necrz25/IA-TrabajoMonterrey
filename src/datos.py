@@ -1,15 +1,8 @@
 import csv
 from math import radians, sin, cos, asin, sqrt
-from pathlib import Path
 
 
-
-# Rutas absolutas (src/ -> raíz del repo -> data/) para que funcione sea cual sea el
-# directorio desde el que se lance la app o los tests
-DATA = Path(__file__).resolve().parent.parent / "data"
-
-
-def cargar_grafo(ruta=DATA / "conexiones_mtrr.csv"):
+def cargar_grafo(ruta="data/conexiones_mtrr.csv"):
     grafo = {}
     with open(ruta, encoding="utf-8-sig") as f:
         for fila in csv.DictReader(f):
@@ -20,16 +13,13 @@ def cargar_grafo(ruta=DATA / "conexiones_mtrr.csv"):
     return grafo
 
 
-
-
 RADIO_TIERRA = 6371  # km
 # Minutos por km de la línea más rápida (L1). Es el valor que fija el README
 # Cualquier arista real es ≥ 1,596 min/km, es decir, asi tenemos un h admisible y consistente
 MIN_POR_KM_MINIMO = 1.595
 
 
-
-def cargar_coordenadas(ruta=DATA / "estaciones_mtrr.csv"):
+def cargar_coordenadas(ruta="data/estaciones_mtrr.csv"):
     with open(ruta, encoding="utf-8-sig") as f:
         return {fila["Id"]: (float(fila["lat"]), float(fila["lon"]))
                 for fila in csv.DictReader(f)}
@@ -46,7 +36,12 @@ def haversine(lat1, lon1, lat2, lon2):
     return 2 * RADIO_TIERRA * asin(sqrt(a))
 
 
+
 def heuristica(origen: str, destino: str) -> float:
     #Minutos estimados: distancia recta * min/km de la línea más rápida (L1)
     km = haversine(*COORDENADAS[origen], *COORDENADAS[destino])
     return km * MIN_POR_KM_MINIMO
+
+
+
+
