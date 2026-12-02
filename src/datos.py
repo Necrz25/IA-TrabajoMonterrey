@@ -15,7 +15,7 @@ def cargar_grafo(ruta="data/conexiones_mtrr.csv"):
 
 RADIO_TIERRA = 6371  # km
 # Minutos por km de la línea más rápida (L1). Es el valor que fija el README
-# Cualquier arista real es ≥ 1,596 min/km, es decir, asi tenemos un h admisible y consistente
+# Cualquier arista real es ≥ 1,595 min/km, es decir, asi tenemos un h admisible y consistente
 MIN_POR_KM_MINIMO = 1.595
 
 
