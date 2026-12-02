@@ -225,3 +225,100 @@ else:
             for n in t["nodos"]:
                 st.markdown(f"- {nombre_de[n]}")
         numero = numero + 1
+#EXTRAS: Comparación entre A* y Dijkstra 
+
+# Función para Dijkstra (donde la heurística siempre vale 0, h=0)
+def heuristica_cero(nodo, destino):
+    return 0
+
+
+def pintar(expandidas, paso, ruta): #Dibuja un mapa con las estaciones exploradas hasta el paso elegido
+    #nombres en código de las primeras estaciones exploradas
+    exploradas = [fila["estacion"] for fila in expandidas[:paso]]
+    mapa = go.Figure() #mapa vacío al que se le van añadiendo capas
+
+    #la ruta final, solo cuando el algoritmo ha terminado
+    if paso >= len(expandidas):
+        mapa.add_trace(go.Scattermap(
+            lat=[lat_de[n] for n in ruta],# latitud de cada estación de la ruta
+            lon=[lon_de[n] for n in ruta],# longitud de cada una
+            mode="lines",#dibujarlo como una línea
+            line=dict(width=7, color="darkred"),
+            name="Ruta óptima"))#nombre en la leyenda
+
+    #todas las estaciones en gris
+    mapa.add_trace(go.Scattermap(
+        lat=df.lat, lon=df.lon, # posiciones de todas
+        mode="markers", # dibujar como puntos
+        marker=dict(size=10, color="gray"),
+        text=nombre,# nombre al pasar el ratón
+        name="Sin explorar"))
+    
+    #las que se van explorando en naranja, por encima de las grises
+    mapa.add_trace(go.Scattermap(
+        lat=[lat_de[n] for n in exploradas],
+        lon=[lon_de[n] for n in exploradas],
+        mode="markers",
+        marker=dict(size=14, color="orange"),
+        text=[nombre_de[n] for n in exploradas],# traduce el ID a su nombre
+        name="Exploradas"))
+
+    
+    #la estación actual (la última explorada), en rojo y grande
+    actual = exploradas[-1]
+    mapa.add_trace(go.Scattermap(
+        lat=[lat_de[actual]], lon=[lon_de[actual]], mode="markers",
+        marker=dict(size=22, color="red"),
+        text=[nombre_de[actual]], name="Actual"))
+    
+    #aspecto visual del mapa
+    mapa.update_layout(
+        height=450, # altura
+        margin=dict(l=0, r=0, t=0, b=0),# sin márgenes
+        paper_bgcolor="rgba(0,0,0,0)",# fondo transparente
+        legend=dict(orientation="h", font=dict(color="#2e1065")),# leyenda en horizontal
+        map=dict(style="open-street-map",
+                 center=dict(lat=25.71, lon=-100.31), zoom=11))# centrado en Monterrey
+    return mapa                              
+
+if origen and destino and origen != destino:
+    #pasa de nombre de la estación a sus respectivos códigos identificatorios
+    origenes = set(df[df["nombre parada"] == origen].Id)
+    destinos = set(df[df["nombre parada"] == destino].Id)
+
+    #se aplican ambos algoritmos, que devuelven ruta, minutos y estaciones exploradas
+    ruta_a, coste_a, expandidas_a = a_star(grafo, origenes, destinos, heuristica)
+    ruta_d, coste_d, expandidas_d = a_star(grafo, origenes, destinos, heuristica_cero)
+
+    st.subheader("A* VS Dijkstra")
+    col_a, col_d = st.columns(2)
+
+    #número de estaciones explora cada algoritmo
+    col_a.metric("Estaciones que explora A*", len(expandidas_a))
+    col_d.metric("Estaciones que explora Dijkstra", len(expandidas_d))
+
+    paso = st.slider("Paso", 1, len(expandidas_d)) #barra que va de 1 hasta n estaciones (las que exlpora Dijkstra que abarca más que A*)
+
+    #mapas ilustrativos del recorrido de cad algoritmo, dispuestos paralelamente 
+    mapa_a, mapa_d = st.columns(2)
+    mapa_a.plotly_chart(pintar(expandidas_a, paso, ruta_a), key="astar")
+    mapa_d.plotly_chart(pintar(expandidas_d, paso, ruta_d), key="dijkstra")
+
+
+    #desplegable con los números de A* hasta el paso elegido
+    with st.expander("Ver detalles de A*"):
+
+        if paso >= len(expandidas_a):
+            st.success(f"Destino encontrado. La ruta dura {coste_a:.1f} min") #aviso de cuando A* ya ha llegado al destino
+
+        # una fila de la tabla por cada estación explorada
+        tabla = []
+        for fila in expandidas_a[:paso]:
+            tabla.append({
+                "Estación": nombre_de[fila["estacion"]],# de ID a nombre
+                "g (llevado)": round(fila["g"], 1), #minutos desde el origen
+                "h (falta)": round(fila["h"], 1), # estimación hasta el destino
+                "f (total)": round(fila["f"], 1),# g + h
+            })
+
+        st.dataframe(tabla, hide_index=True)  # muestra la tabla sin la columna de números de fila
