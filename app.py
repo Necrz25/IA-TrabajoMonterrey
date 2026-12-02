@@ -7,6 +7,12 @@ st.set_page_config(page_title="Metrorrey", page_icon="🚆", layout="wide")
 st.subheader("A dónde quieres ir hoy?")
 
 st.markdown("""
+    [data-testid="stHeader"] {
+        background-color: #f3e8ff;
+    }
+    [data-testid="stToolbar"] {
+        display: none;
+    }
     <style>
     /* fondo morado clarito para toda la aplicación */
     .stApp {
