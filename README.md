@@ -55,7 +55,7 @@ Todos los comandos se lanzan desde la raíz del repositorio.
 
 | Qué | Comando |
 |---|---|
-| Interfaz gráfica | `streamlit run src/app.py` *(ajustar al nombre real del fichero de la interfaz)* |
+| Interfaz gráfica | `streamlit run app.py`|
 | Pruebas (pytest) | `python -m pytest -v` |
 | Pruebas con informe | `python tests/ejecutar_pruebas.py` |
 | Rutas de demostración | `python scripts/demo.py` |
